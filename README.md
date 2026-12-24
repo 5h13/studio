@@ -3,7 +3,7 @@
 Installable web app for square (1080×1080) product photos for online stores:
 background removal (small AI model on the phone, with a simple colour remover for plain backgrounds), crop, brightness, contrast, saturation and exposure controls, per-store logo overlays, box-label text reading (OCR), 5H13 brand stamp and backdrops, PNG export/share.
 
-**Live app:** https://5h13.github.io/studio/
+**Live app:** https://www.5h13shops.app/studio/
 
 ## Install on a phone
 - **iPhone / iPad:** open the link in Safari → Share → *Add to Home Screen*

@@ -454,5 +454,21 @@
   </div>
 
   <script src="app.js" defer></script>
+<!-- 5h13-moved: shown only on the old addresses, 24 Dec 2026 -->
+<style>#moved5h13{position:fixed;z-index:2147483000;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#0b1f3a;color:#fff;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:left}#moved5h13 b{display:block;font-size:16px;margin-bottom:4px}#moved5h13 p{margin:0 0 10px;color:#dbe6f5}#moved5h13 a,#moved5h13 button{display:inline-block;box-sizing:border-box;min-height:44px;padding:11px 16px;border-radius:10px;font:600 14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:none}#moved5h13 a{background:#fcd116;color:#0b1f3a;margin-right:8px}#moved5h13 button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);width:auto}@media print{#moved5h13{display:none!important}}</style>
+<script>
+(function (name, url, text) {
+  if (!/\.(github\.io|netlify\.app|vercel\.app)$/.test(location.hostname)) return;
+  var key = '5h13-moved-' + url;
+  try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+  var box = document.createElement('div'), title = document.createElement('b'), p = document.createElement('p'), a = document.createElement('a'), later = document.createElement('button');
+  box.id = 'moved5h13'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'New address');
+  title.textContent = name + ' has a new address'; p.textContent = text;
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the new address';
+  later.type = 'button'; later.textContent = 'Not now';
+  later.addEventListener('click', function () { box.remove(); try { sessionStorage.setItem(key, '1'); } catch (e) {} });
+  box.append(title, p, a, later); document.body.appendChild(box);
+})("5H13 Studio", "https://www.5h13shops.app/studio/", "Please use the new one from now on. Your store logos and settings saved here do not move by themselves, so add them again there.");
+</script>
 </body>
 </html>
