@@ -13,7 +13,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="app.css?v=1.12.0" />
+  <link rel="stylesheet" href="make.css?v=1.12.0" />
+  <link rel="stylesheet" href="desktop.css?v=1.12.0" />
 </head>
 <body class="fixed inset-0 flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-950 font-sans text-slate-100">
 
@@ -33,8 +35,8 @@
       <button id="install-btn" class="btn-touch hidden items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-300">
         <svg aria-hidden="true" class="lucide h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg><span>Install</span>
       </button>
-      <button id="info-btn" class="icon-btn" aria-label="App info and install help"><svg aria-hidden="true" class="lucide h-4 w-4 text-amber-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /> </svg></button>
-      <button id="share-btn" class="icon-btn" aria-label="Share image"><svg aria-hidden="true" class="lucide h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /> </svg></button>
+      <button id="info-btn" class="icon-btn" aria-label="App info and install help"><svg aria-hidden="true" class="lucide h-4 w-4 text-amber-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /> </svg><span class="only-wide">App info</span></button>
+      <button id="share-btn" class="icon-btn" aria-label="Share image"><svg aria-hidden="true" class="lucide h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /> </svg><span class="only-wide">Share</span></button>
       <button id="save-btn" class="btn-primary !px-3 !py-1.5"><svg aria-hidden="true" class="lucide h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 17V3" /> <path d="m6 11 6 6 6-6" /> <path d="M19 21H5" /> </svg><span>Save</span></button>
     </div>
   </header>
@@ -93,19 +95,20 @@
           <input type="file" id="gallery-input" accept="image/*" class="hidden" />
         </label>
       </div>
+      <p class="text-[10px] text-slate-500">*HEIC opens in Safari on iPhone. On Android, pick a JPG.</p>
+      <p class="only-wide text-xs text-slate-400">You can also drop a photo anywhere on this page.</p>
       <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 p-2.5 text-xs">
         <span class="text-slate-300">Auto-remove background on load (AI)</span>
         <input type="checkbox" id="auto-strip-toggle" checked class="h-4 w-4 accent-amber-500" />
       </div>
       <div>
-        <span class="sec mb-1.5 block">Or try a demo</span>
+        <span class="sec mb-1.5 block">Or try a sample photo</span>
         <div class="grid grid-cols-3 gap-2">
-          <button class="demo-btn btn" data-type="perfume">🧴 Bottle</button>
-          <button class="demo-btn btn" data-type="sneaker">👟 Sneaker</button>
-          <button class="demo-btn btn" data-type="watch">⌚ Watch</button>
+          <button class="demo-btn btn" data-type="perfume">🧴 Perfume</button>
+          <button class="demo-btn btn" data-type="shoe">👞 Shoe</button>
+          <button class="demo-btn btn" data-type="bag">👜 Bag</button>
         </div>
       </div>
-      <p class="text-[10px] text-slate-500">*HEIC opens in Safari on iPhone. On Android, pick a JPG.</p>
     </div>
 
     <!-- CUTOUT -->
@@ -120,8 +123,8 @@
         <button id="auto-cutout-btn" class="btn-primary"><svg aria-hidden="true" class="lucide h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /> </svg>Remove BG (AI)</button>
         <button id="reset-cutout-btn" class="btn"><svg aria-hidden="true" class="lucide h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> </svg>Original photo</button>
       </div>
-      <button id="simple-cutout-btn" class="btn w-full">Simple remove (plain backgrounds, works offline)</button>
-      <p class="text-[10px] text-slate-500">The AI remover downloads about 15 MB the first time, then works offline.</p>
+      <button id="simple-cutout-btn" class="btn w-full">Simple remove</button>
+      <p class="text-[10px] text-slate-500">The AI remover downloads about 15 MB the first time, then works offline. Simple remove is for plain backgrounds and always works offline.</p>
       <div class="space-y-1">
         <div class="row"><span>Background tolerance</span><span id="tol-val" class="val">35</span></div>
         <input type="range" id="tol-input" min="5" max="110" value="35" class="slider" />
@@ -264,6 +267,7 @@
       <div>
         <span class="sec mb-1.5 block">Which store is this photo for?</span>
         <div id="store-chips" class="grid grid-cols-4 gap-1.5"></div>
+        <p class="mt-1 text-[10px] text-slate-500">Choose a store to add its logo.</p>
       </div>
       <div id="store-editor" class="space-y-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <div class="flex items-center gap-3">
@@ -298,19 +302,19 @@
           <div class="row"><span>Opacity</span><span id="logo-op-val" class="val">100%</span></div>
           <input type="range" id="logo-op-input" min="20" max="100" value="100" class="slider" />
         </div>
-        <p class="text-[10px] text-slate-500">Saved on this phone. Transparent PNG logos look best.</p>
+        <p class="text-[10px] text-slate-500">Saved on this device. Transparent PNG logos look best.</p>
       </div>
       <div class="space-y-2 rounded-xl border border-amber-500/30 bg-slate-950/70 p-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2"><span class="bg-5h13 h-4 w-4 rounded-full"></span><span class="text-xs font-bold text-amber-300">5H13 brand stamp</span></div>
-          <input type="checkbox" id="stamp-toggle" class="h-4 w-4 accent-amber-400" />
+          <input type="checkbox" id="stamp-toggle" aria-label="Show the 5H13 brand stamp" class="h-4 w-4 accent-amber-400" />
         </div>
         <div id="stamp-pos" class="grid grid-cols-5 gap-1">
-          <button class="stamp-pos-btn chip !py-1.5" data-pos="tl">↖</button>
-          <button class="stamp-pos-btn chip !py-1.5" data-pos="tr">↗</button>
-          <button class="stamp-pos-btn chip !py-1.5" data-pos="bl">↙</button>
-          <button class="stamp-pos-btn chip !py-1.5" data-pos="br">↘</button>
-          <button class="stamp-pos-btn chip !py-1.5" data-pos="bc">↓</button>
+          <button class="stamp-pos-btn chip !py-1.5" data-pos="tl" aria-label="Stamp at the top left">↖</button>
+          <button class="stamp-pos-btn chip !py-1.5" data-pos="tr" aria-label="Stamp at the top right">↗</button>
+          <button class="stamp-pos-btn chip !py-1.5" data-pos="bl" aria-label="Stamp at the bottom left">↙</button>
+          <button class="stamp-pos-btn chip !py-1.5" data-pos="br" aria-label="Stamp at the bottom right">↘</button>
+          <button class="stamp-pos-btn chip !py-1.5" data-pos="bc" aria-label="Stamp at the bottom">↓</button>
         </div>
       </div>
     </div>
@@ -350,7 +354,7 @@
         <div class="space-y-1"><div class="row"><span>Width</span><span id="crop-w-val" class="val">100%</span></div><input type="range" id="crop-w-input" min="10" max="100" value="100" class="slider" /></div>
         <div class="space-y-1"><div class="row"><span>Height</span><span id="crop-h-val" class="val">100%</span></div><input type="range" id="crop-h-input" min="10" max="100" value="100" class="slider" /></div>
       </div>
-      <div class="grid grid-cols-3 gap-2"><button id="crop-square-btn" class="btn">Square</button><button id="crop-reset-btn" class="btn">Reset crop</button><button id="apply-crop-btn" class="btn-primary">Apply crop</button></div>
+      <div class="grid grid-cols-3 gap-2"><button id="crop-square-btn" class="btn">Square</button><button id="crop-reset-btn" class="btn">Reset crop</button><button id="apply-crop-btn" class="btn">Apply crop</button></div>
       <span class="sec block">Position</span>
       <div class="space-y-1">
         <div class="row"><span>Size</span><span id="scale-val" class="val">100%</span></div>
@@ -365,7 +369,7 @@
         <button id="fit-btn" class="btn">Fit 80%</button>
         <button id="straight-btn" class="btn">Rotate 0°</button>
       </div>
-      <p class="text-[10px] text-slate-500">Tip: two fingers on the photo to resize and rotate.</p>
+      <p id="move-tip" class="text-[10px] text-slate-500">Tip: two fingers on the photo to resize and rotate.</p>
     </div>
   </section>
 
@@ -441,6 +445,7 @@
         </div>
       </div>
       <button id="install-modal-btn" class="btn-primary w-full"><svg aria-hidden="true" class="lucide h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg>Install to this device</button>
+      <p class="text-center text-[11px] text-slate-400"><a href="samples/credits.html" class="underline">Sample photo credits</a></p>
     </div>
   </div>
 
@@ -453,7 +458,27 @@
     </div>
   </div>
 
-  <script src="app.js" defer></script>
+  <!-- The files above and below carry the version, so a new page never runs with old files kept on the device (sw.js).
+       Studio 1.9.0 and older kept them without it: when this page got old files, load once more as soon as the new ones are in. -->
+  <script>
+  (function (version) {
+    var sw = navigator.serviceWorker, used = false;
+    if (!sw || !sw.controller) return;
+    ['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { used = true; }, true); });
+    function check() {
+      if (document.documentElement.dataset.app === version) return;
+      if (!used) return location.reload();
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'A new Studio is ready. Save your photo, then tap here to load it.';
+      b.style.cssText = 'position:fixed;z-index:70;left:50%;top:64px;transform:translateX(-50%);max-width:92vw;padding:11px 18px;border:0;border-radius:12px;background:#fbbf24;color:#0f172a;font:600 14px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+      b.onclick = function () { location.reload(); };
+      document.body.appendChild(b);
+    }
+    sw.addEventListener('controllerchange', function () { if (document.readyState === 'complete') check(); else addEventListener('load', check); });
+  })('1.12.0');
+  </script>
+  <script src="app.js?v=1.12.0" defer></script>
+  <script src="make.js?v=1.12.0" defer></script>
 <!-- 5h13-moved: shown only on the old addresses, 24 Dec 2026 -->
 <style>#moved5h13{position:fixed;z-index:2147483000;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));max-width:560px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#0b1f3a;color:#fff;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.45);text-align:left}#moved5h13 b{display:block;font-size:16px;margin-bottom:4px}#moved5h13 p{margin:0 0 10px;color:#dbe6f5}#moved5h13 a,#moved5h13 button{display:inline-block;box-sizing:border-box;min-height:44px;padding:11px 16px;border-radius:10px;font:600 14px/20px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:none}#moved5h13 a{background:#fcd116;color:#0b1f3a;margin-right:8px}#moved5h13 button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);width:auto}@media print{#moved5h13{display:none!important}}</style>
 <script>

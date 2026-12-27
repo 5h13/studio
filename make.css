@@ -1,0 +1,68 @@
+/* Make: finished posts, stories, banners and videos from the Studio photo */
+#make{color-scheme:dark;position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#020617;color:#f1f5f9;font-family:Inter,system-ui,sans-serif}
+#make[hidden]{display:none}
+#make *{box-sizing:border-box}
+.mk-top{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid #1e293b;background:#0f172a}
+.mk-top h2{flex:1;margin:0;font:800 16px "Bricolage Grotesque",sans-serif}
+.mk-kinds{display:grid;grid-template-columns:repeat(4,auto);gap:6px;padding:8px 12px;background:#0f172a}
+.mk-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.mk-stage{flex:0 0 auto;height:38dvh;display:flex;align-items:center;justify-content:center;padding:10px;position:relative}
+.mk-stage canvas{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.mk-form{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 20px;background:#0f172a;border-top:1px solid #1e293b}
+.mk-form section{margin-bottom:18px}
+.mk-form h3{margin:0 0 7px;font-size:13px;font-weight:700;color:#e2e8f0}
+.mk-form label.f{display:block;margin-bottom:9px;font-size:12px;color:#94a3b8}
+.mk-form input[type=text],.mk-form input[type=date],.mk-form textarea,.mk-form select{display:block;width:100%;margin-top:4px;padding:10px 11px;border:1px solid #334155;border-radius:10px;background:#020617;color:#f1f5f9;font:16px Inter,sans-serif}
+.mk-form textarea{resize:vertical}
+.mk-form input[type=range]{width:100%;accent-color:#f59e0b}
+.mk-form input[type=checkbox]{width:18px;height:18px;accent-color:#f59e0b}
+.mk-note{margin:6px 0 0;font-size:12px;line-height:1.45;color:#94a3b8}
+.mk-row{display:flex;flex-wrap:wrap;gap:7px}
+.mk-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mk-chip,.mk-btn{min-height:40px;padding:8px 13px;border:1px solid #334155;border-radius:11px;background:#1e293b;color:#e2e8f0;font:600 13px Inter,sans-serif;cursor:pointer}
+.mk-chip[aria-pressed=true]{border-color:#f59e0b;background:rgba(245,158,11,.18);color:#fcd34d}
+.mk-go{border-color:#f59e0b;background:#f59e0b;color:#0f172a;font-weight:700}
+.mk-btn:disabled{opacity:.45;cursor:default}
+#make :focus-visible{outline:2px solid #fcd34d;outline-offset:2px}
+.mk-sw{display:flex;align-items:center;gap:9px;min-height:36px;font-size:13px;color:#cbd5e1}
+.mk-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mk-days .mk-chip{padding:0}
+.mk-days .mk-chip:disabled{opacity:.35}
+.mk-days .mk-chip[aria-pressed=true]{border-color:#7f1d1d;background:rgba(220,38,38,.16);color:#fca5a5;text-decoration:line-through}
+.mk-two{align-items:end}
+.mk-photos{display:flex;gap:8px;flex-wrap:wrap}
+.mk-ph{position:relative;width:62px;height:62px;padding:0;border:2px solid #334155;border-radius:11px;overflow:hidden;background:#fff;cursor:pointer}
+.mk-ph[aria-pressed=true]{border-color:#f59e0b}
+.mk-ph canvas,.mk-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.mk-add{display:flex;align-items:center;justify-content:center;height:62px;padding:0 13px;border:1px dashed #64748b;border-radius:11px;font-size:13px;font-weight:600;color:#cbd5e1;cursor:pointer}
+.mk-add:focus-within{outline:2px solid #fcd34d}
+.mk-rail:empty{display:none}
+.mk-hide{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.mk-color{width:52px;height:42px;padding:2px;border:1px solid #334155;border-radius:10px;background:#020617}
+.mk-foot{display:flex;gap:8px;padding:9px 12px max(9px,env(safe-area-inset-bottom));border-top:1px solid #1e293b;background:#0f172a}
+.mk-foot .mk-btn{flex:1}
+.mk-msg{padding:0 14px 8px;margin:0;background:#0f172a;font-size:12.5px;color:#fcd34d}
+.mk-msg:empty{display:none}
+.mk-kinds .mk-chip{padding:8px 4px;font-size:12.5px}
+/* Make a scene */
+.mk-stage canvas.mk-drag{cursor:grab;touch-action:none}
+.mk-stage canvas.mk-drag:active{cursor:grabbing}
+.mk-room{width:84px;padding:0;border:0;background:none;color:#cbd5e1;font:600 12px Inter,sans-serif;cursor:pointer}
+.mk-room img,.mk-room canvas,.mk-room span{display:block;width:84px;height:63px;margin-bottom:4px;border:2px solid #334155;border-radius:11px;object-fit:cover}
+.mk-room span{display:flex;align-items:center;justify-content:center;border:1px dashed #64748b;font-size:22px}
+.mk-room[aria-pressed=true]{color:#fcd34d}
+.mk-room[aria-pressed=true] img,.mk-room[aria-pressed=true] canvas{border-color:#f59e0b}
+.mk-room:focus-within{outline:2px solid #fcd34d;outline-offset:2px;border-radius:11px}
+.mk-form details{margin-bottom:18px}
+.mk-form summary{padding:6px 0;font-size:13px;font-weight:700;color:#e2e8f0;cursor:pointer}
+.mk-corners{display:block;width:100%;max-width:420px;border-radius:11px;touch-action:none;cursor:crosshair}
+/* Price list, before / after, choices that can be on together */
+.mk-prices{margin-bottom:9px}
+.mk-price{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px;gap:7px;margin-bottom:7px}
+.mk-price span{font-size:12px;color:#94a3b8}
+.mk-form .mk-price input{margin-top:0}
+.mk-price .mk-btn{padding:0;font-size:18px}
+.mk-add.is-next{border-color:#f59e0b;color:#fcd34d}
+.mk-many .mk-chip[aria-pressed=true]::before{content:'✓ '}
+/* a set of paintings */
+.mk-ph b{position:absolute;left:3px;top:3px;min-width:18px;padding:1px 4px;border-radius:7px;background:rgba(2,6,23,.8);color:#fff;font:700 11px Inter,sans-serif;text-align:center}

@@ -2,7 +2,8 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.8.0';
+  const APP_VERSION = '1.12.0';
+  document.documentElement.dataset.app = APP_VERSION;   // index.html checks it, see there
   const SIZE = 1080;          // output square
   const MAX_DIM = 1200;       // working resolution for photos (keeps phones fast)
   const UNDO_LIMIT = 6;
@@ -134,6 +135,7 @@
     const url = URL.createObjectURL(file);
     try {
       const img = await loadImageFromURL(url);
+      clearDemoText();
       setImage(img);
       closeCamera();
       setTab(null);
@@ -152,54 +154,28 @@
   }
 
   // ---------- Demo products ----------
-  function demoCanvas(type) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 1000;
-    const g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 0, 1000);
-    bg.addColorStop(0, '#f1f5f9'); bg.addColorStop(1, '#e8edf3');
-    g.fillStyle = bg; g.fillRect(0, 0, 1000, 1000);
-    g.textAlign = 'center';
-    if (type === 'perfume') {
-      const cap = g.createLinearGradient(435, 0, 565, 0);
-      cap.addColorStop(0, '#b45309'); cap.addColorStop(0.5, '#fde68a'); cap.addColorStop(1, '#92400e');
-      g.fillStyle = cap; g.beginPath(); g.roundRect(435, 180, 130, 90, 10); g.fill();
-      g.fillStyle = '#cbd5e1'; g.fillRect(470, 268, 60, 36);
-      const glass = g.createLinearGradient(330, 300, 670, 800);
-      glass.addColorStop(0, '#22d3ee'); glass.addColorStop(0.55, '#0284c7'); glass.addColorStop(1, '#0c4a6e');
-      g.fillStyle = glass; g.beginPath(); g.roundRect(330, 300, 340, 500, 44); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.roundRect(352, 330, 26, 420, 13); g.fill();
-      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(385, 470, 230, 170, 12); g.fill();
-      g.fillStyle = '#0f172a'; g.font = '800 30px "Bricolage Grotesque"'; g.fillText('AURA', 500, 528);
-      g.font = '600 15px Inter'; g.fillStyle = '#0284c7'; g.fillText('PURE ESSENCE', 500, 560);
-      g.font = '500 14px Inter'; g.fillStyle = '#64748b'; g.fillText('50 ml · eau de parfum', 500, 600);
-    } else if (type === 'sneaker') {
-      g.fillStyle = '#0f172a';
-      g.beginPath(); g.moveTo(240, 640); g.quadraticCurveTo(300, 440, 360, 410); g.lineTo(520, 440);
-      g.quadraticCurveTo(640, 520, 790, 560); g.quadraticCurveTo(840, 590, 830, 650); g.lineTo(240, 650); g.closePath(); g.fill();
-      g.fillStyle = '#06b6d4'; g.beginPath(); g.roundRect(225, 640, 620, 52, 18); g.fill();
-      g.fillStyle = '#e2e8f0'; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(400 + i * 34, 452 + i * 14, 26, 8, 4); g.fill(); }
-      g.fillStyle = '#ffffff'; g.font = '800 30px "Bricolage Grotesque"'; g.fillText('SPEED RUNNER', 560, 600);
-    } else {
-      g.fillStyle = '#334155'; g.beginPath(); g.roundRect(440, 140, 120, 720, 24); g.fill();
-      g.fillStyle = '#0f172a'; g.beginPath(); g.arc(500, 500, 180, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#94a3b8'; g.lineWidth = 16; g.stroke();
-      g.strokeStyle = '#e2e8f0'; g.lineWidth = 6; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(500, 500); g.lineTo(500, 400); g.moveTo(500, 500); g.lineTo(570, 535); g.stroke();
-      g.fillStyle = '#ffffff'; g.font = '700 22px "Bricolage Grotesque"'; g.fillText('CHRONO', 500, 600);
-    }
-    return c;
-  }
+  // Real photos, in samples/. Who took them and the licences: samples/credits.html
   const DEMO_TEXT = {
-    perfume: ['AURA PURE ESSENCE', '50 ml · Eau de Parfum'],
-    sneaker: ['SPEED RUNNER', 'Sizes 38–45 · Black/Cyan'],
-    watch: ['CHRONO CLASSIC', '42 mm · Steel case']
+    perfume: ['SIGNATURE SCENT', '50 ml · Eau de Parfum'],
+    shoe: ['SUEDE BROGUE', 'Sizes 39–45 · Tan'],
+    bag: ['EVERYDAY TOTE', 'Navy · Leather straps']
   };
+  // A demo's label must not stay on the user's own photo; words they typed do
+  let isDemo = false;
+  function clearDemoText() {
+    isDemo = false;
+    const demo = Object.values(DEMO_TEXT);
+    const title = demo.some(d => d[0] === S.title) ? '' : S.title, subtitle = demo.some(d => d[1] === S.subtitle) ? '' : S.subtitle;
+    if (title !== S.title || subtitle !== S.subtitle) setTitle(title, subtitle);
+  }
   async function loadDemo(type) {
-    loading('Loading demo…');
-    await nextFrame();
-    setImage(demoCanvas(type));
+    loading('Loading sample photo…');
+    let img;
+    try { img = await loadImageFromURL(`samples/${type}.jpg`); }
+    catch { loading(null); toast('Could not load the sample photo — check your connection'); return; }
+    setImage(img);
     setTitle(...DEMO_TEXT[type]);
+    isDemo = true; sampleSaid = false;
     loading(null);
     await afterNewPhoto();
   }
@@ -549,7 +525,7 @@
   // =====================================================================
   //  RENDER
   // =====================================================================
-  function render(target = ctx) {
+  function render(target = ctx, clean = false) {
     target.clearRect(0, 0, SIZE, SIZE);
     drawBackdrop(target);
     if (S.work) {
@@ -566,6 +542,7 @@
       target.filter = 'none';
       target.restore();
     }
+    if (clean) return;   // for Make: the photo and its backdrop, without words or logos
     drawLogo(target);
     if (S.stamp) drawStamp(target);
     if (S.showBadge && S.title.trim()) drawBadge(target);
@@ -838,7 +815,7 @@
   canvas.addEventListener('wheel', (e) => {       // desktop: wheel zoom, shift+wheel rotate
     if (!S.work) return;
     e.preventDefault();
-    if (e.shiftKey) setScaleRot(S.scale, Math.max(-180, Math.min(180, S.rot + Math.sign(e.deltaY) * 2)));
+    if (e.shiftKey) setScaleRot(S.scale, Math.max(-180, Math.min(180, S.rot + Math.sign(e.deltaY || e.deltaX) * 2)));
     else setScaleRot(S.scale * (e.deltaY < 0 ? 1.06 : 1 / 1.06), S.rot);
     syncAdjustUI(); scheduleRender();
   }, { passive: false });
@@ -847,7 +824,9 @@
   //  TABS / PANELS
   // =====================================================================
   let currentTab = null;
+  const WIDE = matchMedia('(min-width:860px)');   // desktop.css: the settings have their own column and stay open
   function setTab(tab) {
+    if (!tab && WIDE.matches) tab = currentTab || 'photo';
     currentTab = tab;
     $('panel').classList.toggle('hidden', !tab);
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== tab));
@@ -859,7 +838,21 @@
     haptic(8); setTab(currentTab === b.dataset.tab ? null : b.dataset.tab);
   }));
 
-  const MODE_LABEL = { move: 'Drag · pinch to resize', wand: 'Tap a colour to remove it', erase: 'Paint to erase', restore: 'Paint to bring back' };
+  WIDE.addEventListener('change', () => { if (WIDE.matches && !currentTab) setTab('photo'); });
+
+  // Computers: drop a photo on the page, and Ctrl+Z to undo
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const making = () => document.body.classList.contains('making');
+  document.addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); if (making()) e.dataTransfer.dropEffect = 'none'; } });
+  document.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); if (!making() && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || making() || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+    e.preventDefault(); if (!$('undo-btn').disabled) undo();
+  });
+
+  const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (MOUSE) $('move-tip').textContent = 'Tip: scroll on the photo to resize it. Hold Shift and scroll to rotate.';
+  const MODE_LABEL = { move: MOUSE ? 'Drag to move · scroll to resize' : 'Drag · pinch to resize', wand: 'Tap a colour to remove it', erase: 'Paint to erase', restore: 'Paint to bring back' };
   function setTool(tool, silent) {
     S.tool = tool;
     document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('is-on', b.dataset.tool === tool));
@@ -1389,7 +1382,7 @@
     document.querySelectorAll('.pos-btn').forEach(b => b.classList.toggle('is-on', b.dataset.pos === st.pos));
     $('logo-size-input').value = st.size; $('logo-size-val').textContent = st.size + '%';
     $('logo-op-input').value = st.opacity; $('logo-op-val').textContent = st.opacity + '%';
-    $('store-indicator').textContent = S.activeStore < 0 ? 'No store logo' : (S.stores[S.activeStore].name || 'Store') + (S.logoImgs[S.activeStore] ? '' : ' · no logo yet');
+    $('store-indicator').textContent = S.activeStore < 0 ? 'No store chosen' : (S.stores[S.activeStore].name || 'Store') + (S.logoImgs[S.activeStore] ? '' : ' · no logo yet');
   }
   $('store-name-input').addEventListener('input', e => {
     S.stores[S.editStore].name = e.target.value; saveStores();
@@ -1431,7 +1424,7 @@
   function syncStampUI() {
     $('stamp-toggle').checked = S.stamp;
     $('stamp-pos').classList.toggle('opacity-40', !S.stamp);
-    document.querySelectorAll('.stamp-pos-btn').forEach(b => b.classList.toggle('is-on', b.dataset.pos === S.stampPos));
+    document.querySelectorAll('.stamp-pos-btn').forEach(b => b.classList.toggle('is-on', S.stamp && b.dataset.pos === S.stampPos));
   }
   $('stamp-toggle').addEventListener('change', e => { S.stamp = e.target.checked; saveSettings(); syncStampUI(); render(); });
   document.querySelectorAll('.stamp-pos-btn').forEach(b => b.addEventListener('click', () => {
@@ -1471,6 +1464,9 @@
       if ($(`crop-${k}-input`)) $(`crop-${k}-input`).value = S.crop[k];
       if ($(`crop-${k}-val`)) $(`crop-${k}-val`).textContent = `${Math.round(S.crop[k])}%`;
     }
+    // Apply crop stands out only when there is a crop to apply
+    const cropped = S.crop.x > 0 || S.crop.y > 0 || S.crop.w < 100 || S.crop.h < 100;
+    $('apply-crop-btn').className = cropped ? 'btn-primary' : 'btn';
   }
   function bindCorrection(id, min, max) {
     $(id + '-input').addEventListener('input', e => {
@@ -1649,6 +1645,7 @@
     g.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
     closeCamera();
     if (S.cam.mode === 'label') { await readLabel(c); return; }
+    clearDemoText();
     setImage(c);
     await afterNewPhoto();
   });
@@ -1669,8 +1666,15 @@
     render();
     return new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
   }
+  // the first tap on Save or Share says that it is still the sample; the next one goes on
+  let sampleSaid = false;
+  function sampleFirst() {
+    if (!isDemo || sampleSaid) return false;
+    sampleSaid = true; toast('This is a sample photo, not yours. Tap again to use it anyway.'); return true;
+  }
   async function savePNG() {
     if (!S.work) return toast('Add a photo first');
+    if (sampleFirst()) return;
     haptic(20);
     const blob = await exportBlob();
     const url = URL.createObjectURL(blob);
@@ -1682,6 +1686,7 @@
   }
   async function sharePNG() {
     if (!S.work) return toast('Add a photo first');
+    if (sampleFirst()) return;
     haptic(20);
     const blob = await exportBlob();
     const file = new File([blob], filename(), { type: 'image/png' });
@@ -1751,5 +1756,24 @@
     await loadDemo('perfume');
     setTab('photo');
   }
+
+  // What the Make tab (make.js) may use
+  window.Studio5h13 = {
+    store, toast, haptic, loading,
+    hasPhoto: () => !!S.work, isDemo: () => isDemo,
+    title: () => S.title.trim(), subtitle: () => S.subtitle.trim(),
+    cleanPhoto() { const c = document.createElement('canvas'); c.width = c.height = SIZE; render(c.getContext('2d'), true); return c; },
+    photo: () => S.raw,                          // as it was taken, for Make a scene
+    cutMask() {                                  // the cut-out made here, or null when nothing was removed
+      const d = S.wctx.getImageData(0, 0, S.work.width, S.work.height).data, m = new Uint8ClampedArray(d.length / 4);
+      let gone = 0; for (let p = 0; p < m.length; p++) { m[p] = d[p * 4 + 3]; if (m[p] < 128) gone++; }
+      return gone > m.length * 0.01 && gone < m.length ? m : null;
+    },
+    mask: (picture) => aiMask(picture),
+    stores: () => S.stores, activeStore: () => S.activeStore,
+    logo: () => (S.activeStore < 0 ? null : S.logoImgs[S.activeStore]),
+    pickStore(i) { S.activeStore = i; if (i >= 0) S.editStore = i; saveStores(); renderStoreUI(); render(); },
+    nameStore(name) { S.stores[S.activeStore].name = name; saveStores(); renderStoreUI(); }
+  };
   boot();
 })();

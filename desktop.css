@@ -1,0 +1,67 @@
+/* Computers and wide tablets: tools on the left, the photo in the middle, its settings on the right.
+   Phones keep the layout of app.css and make.css. The width is also in app.js and make.js (WIDE). */
+.only-wide{display:none}
+@media (min-width:860px){
+  body.fixed{--side:380px;display:grid;grid-template:auto minmax(0,1fr)/84px minmax(0,1fr) var(--side)}
+  body.fixed>header{grid-area:1/1/2/4;padding:10px 18px}
+  body.fixed>nav{grid-area:2/1/3/2;overflow-y:auto;padding:12px 8px;border-top:0;border-right:1px solid #1e293b}
+  body.fixed>nav>div{display:flex;flex-direction:column;gap:6px;max-width:none}
+  body.fixed>main{grid-area:2/2/3/3;min-width:0;padding:20px 24px 8px}
+  #panel{grid-area:2/3/3/4;max-height:none;min-height:0;padding:18px 18px 24px;border-top:0;border-left:1px solid #1e293b}
+
+  .nav-tab{padding:7px 0;border-radius:12px;font-size:12px;cursor:pointer}
+  .nav-tab:hover,.chip:hover,.btn:hover,.icon-btn:hover,.float-btn:not(:disabled):hover,.mk-chip:not(:disabled):hover,.mk-btn:not(.mk-go):not(:disabled):hover{background-color:#273449}
+  .nav-tab:focus-visible,.chip:focus-visible,.btn:focus-visible,.btn-primary:focus-visible,.icon-btn:focus-visible,.float-btn:focus-visible{outline:2px solid #fcd34d;outline-offset:2px}
+  #store-indicator{max-width:360px;font-size:12px}
+  #save-btn{padding:9px 20px!important;font-size:14px}
+  #mode-label,.float-btn{font-size:13px!important}
+  #panel .text-\[10px\],#panel .text-\[11px\],#panel .sec,#panel .lbl{font-size:12px}
+  #panel .text-xs,#panel .chip,#panel .btn,#panel .btn-primary,#panel .row,#panel .field{font-size:13px}
+  #panel .field{padding-top:9px;padding-bottom:9px}
+  #panel .chip{cursor:pointer;font-size:12px}
+  .nav-tab.is-on{background:#1e293b}
+  .only-wide{display:block}
+  #info-btn,#share-btn{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+
+  /* Make takes the place of the photo and its settings; the tools stay on the left */
+  #make{position:static;grid-area:2/2/3/4;min-width:0;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) var(--side)}
+  .mk-top{display:none}
+  .mk-body{display:contents}
+  .mk-stage{grid-area:1/1/5/2;height:auto;min-width:0;min-height:0;padding:24px}
+  .mk-kinds{grid-area:1/2/2/3;padding:14px 18px 10px;border-left:1px solid #1e293b}
+  .mk-form{grid-area:2/2/3/3;padding:14px 18px 20px;border-left:1px solid #1e293b}
+  .mk-form input[type=text],.mk-form input[type=date],.mk-form textarea,.mk-form select{font-size:14px}
+  .mk-msg{grid-area:3/2/4/3;padding:8px 18px;border-left:1px solid #1e293b}
+  .mk-foot{grid-area:4/2/5/3;padding:12px 18px;border-left:1px solid #1e293b}
+  .making #panel,.making main,.making #save-btn,.making #share-btn{display:none}
+  .mk-foot .mk-btn{padding:8px 6px;white-space:nowrap}
+  .making .nav-tab.is-on:not(#make-tab){color:#94a3b8;background:none}
+  .making .nav-tab.is-on:not(#make-tab) .dot{border-color:transparent;background:none;color:inherit}
+}
+.mk-rail{display:none}
+/* Room beside the picture: Kind of business, Music and Look open and close there */
+@media (min-width:1100px){
+  .has-rail .mk-stage{padding-right:252px}
+  .has-rail .mk-rail{position:relative;z-index:1;grid-area:1/1/5/2;justify-self:end;align-self:start;display:flex;flex-direction:column;gap:8px;width:224px;max-height:100%;padding:24px 16px 16px 0;overflow-y:auto}
+  .mk-folder{flex:none;border:1px solid #334155;border-radius:12px;background:#0f172a}
+  .mk-folder.is-open{border-color:#f59e0b}
+  .mk-fold{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:#f1f5f9;font:600 13px Inter,sans-serif;text-align:left;cursor:pointer}
+  .mk-fold:hover{background:#1e293b}
+  .mk-fold span{flex:1;min-width:0}.mk-fold small{display:block;margin-bottom:2px;font-size:12px;font-weight:500;color:#94a3b8}
+  .mk-fold i{font:600 18px Inter,sans-serif;color:#fcd34d}
+  .mk-fold-in{padding:2px 10px 12px}
+  .mk-fold-in .mk-chip,.mk-fold-in .mk-add{width:100%;justify-content:flex-start;text-align:left}
+  .mk-fold-in .mk-row{gap:6px}
+  .mk-fold-in .mk-arrows{display:grid;grid-template-columns:1fr 1fr}.mk-arrows .mk-btn:last-child{grid-column:1/-1}
+  .mk-fold-in label.f{margin-bottom:9px}.mk-fold-in input[type=text]{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid #334155;border-radius:10px;background:#020617;color:#f1f5f9;font:14px Inter,sans-serif}
+  .mk-fold-in label.f{display:block;font-size:12px;color:#94a3b8}.mk-fold-in input[type=range]{width:100%;accent-color:#f59e0b}
+}
+@media (min-width:1500px){body.fixed{--side:440px}}
+@media (min-width:860px) and (max-height:600px){
+  body.fixed>nav{padding-top:6px}body.fixed>nav>div{gap:0}.nav-tab{padding:3px 0;font-size:11px}
+  body.fixed>main{padding-top:12px}.mk-stage{padding:14px}
+}
+@media (min-width:860px) and (max-height:720px){
+  #panel{padding-top:12px;padding-bottom:12px}
+  #panel [data-panel=adjust]>*+*{margin-top:7px}#panel [data-panel=adjust] .btn,#panel [data-panel=adjust] .btn-primary{padding-top:6px;padding-bottom:6px}
+}

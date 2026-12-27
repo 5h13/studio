@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: StudioJakarta; src: url('./engine/body.woff2'); font-weight: 400 700; }
+@font-face { font-family: StudioJakarta; src: url('./engine/bold.woff2'); font-weight: 800 900; }
+@font-face { font-family: StudioHead-barlow; src: url('./engine/head.woff2'); font-weight: 400 900; }
+</style><script src="job.js"></script>
+<script type="importmap">{"imports":{"mediabunny":"./engine/mediabunny.mjs","gifenc":"./engine/gifenc.mjs"}}</script></head><body>
+<script type="module">
+import { profileByKey, videoFrame } from './engine/make/profiles.js';
+import { makeVideo, makeGif, canMakeVideo } from './engine/animate.js';
+const j = window.STUDIO_JOB;
+const load = src => new Promise((yes, no) => { if (!src) return yes(null); const i = new Image(); i.onload = () => yes(i); i.onerror = () => no(new Error('Could not read a source image')); i.src = src; });
+function wrap(ctx, text, max) {
+  const out = []; for (const para of text.split(/\n/)) { if (!para.trim()) { out.push(''); continue; } let line = '';
+    for (const word of para.split(/\s+/)) { if (ctx.measureText(word).width > max) throw new Error('A word is too long to fit on the card.'); const s = line ? `${line} ${word}` : word; if (ctx.measureText(s).width > max) { out.push(line); line = word; } else line = s; } out.push(line); } return out;
+}
+function notice(ctx, w, h) {
+  const scale = w / 1080; ctx.save(); ctx.scale(scale, scale); const H = h / scale;
+  const color = j.color.slice(1), r = parseInt(color.slice(0,2),16), g = parseInt(color.slice(2,4),16), b = parseInt(color.slice(4,6),16), onColor = (r*.299 + g*.587 + b*.114) > 155 ? '#123850' : '#ffffff';
+  ctx.fillStyle = '#d9f0fa'; ctx.fillRect(0, 0, 1080, H); ctx.fillStyle = j.color; ctx.fillRect(0, 0, 1080, 150);
+  ctx.fillStyle = onColor; ctx.font = '700 36px Arial'; const brand = wrap(ctx, j.brand, 800); if (brand.length > 2) throw new Error('Brand name does not fit the header.'); brand.forEach((x, i) => ctx.fillText(x, 54, 58 + i * 43));
+  if (j.logo) { const k = Math.min(105 / j.logo.width, 105 / j.logo.height); ctx.drawImage(j.logo, 928 + (105 - j.logo.width*k)/2, 22 + (105 - j.logo.height*k)/2, j.logo.width*k, j.logo.height*k); }
+  ctx.fillStyle = onColor === '#123850' ? '#123850' : j.color; ctx.font = '800 34px Arial'; ctx.fillText(j.kicker.toUpperCase(), 65, 218, 950);
+  ctx.fillStyle = '#123850'; ctx.font = '800 68px Arial'; const titles = wrap(ctx, j.title, 950); if (titles.length > 3) throw new Error('Headline does not fit the card.'); let y = 300; for (const l of titles) { ctx.fillText(l, 65, y); y += 78; }
+  const top = y + 30, bottom = H - 170; let lines = [], size = 54;
+  for (; size >= 38; size -= 2) { ctx.font = `600 ${size}px Arial`; lines = wrap(ctx, j.body, 860); if (lines.length * size * 1.35 <= bottom - top - 90) break; }
+  if (size < 38) throw new Error('The full post text does not fit at a readable size; split it into multiple cards.');
+  const step = size * 1.35, boxH = lines.length * step + 90, boxY = top + Math.max(0, (bottom - top - boxH) / 2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(54, boxY, 972, boxH); ctx.fillStyle = '#123850'; ctx.font = `600 ${size}px Arial`;
+  y = boxY + 54 + size * .2; for (const l of lines) { if (l) ctx.fillText(l, 90, y); y += step; }
+  ctx.fillStyle = j.color; ctx.fillRect(0, H - 130, 1080, 130); ctx.fillStyle = onColor; ctx.font = '700 31px Arial'; ctx.fillText(j.cta, 60, H - 72, 520); ctx.textAlign = 'right'; ctx.fillText(j.contact, 1020, H - 72, 420); ctx.restore();
+}
+function appCard(ctx, w, h, photo) {
+  if (!photo) throw new Error('The verified app screenshot is missing.');
+  const scale=w/1080; ctx.save();ctx.scale(scale,scale);const H=h/scale;
+  ctx.fillStyle='#f5f7fa';ctx.fillRect(0,0,1080,H);
+  if(j.logo){const z=Math.min(86/j.logo.width,86/j.logo.height);ctx.drawImage(j.logo,56+(86-j.logo.width*z)/2,52+(86-j.logo.height*z)/2,j.logo.width*z,j.logo.height*z);}
+  ctx.fillStyle='#15233a';ctx.font='700 40px StudioJakarta,Arial';const brand=wrap(ctx,j.brand,j.logo?830:960);if(brand.length>2)throw new Error('App name does not fit the card.');brand.forEach((x,i)=>ctx.fillText(x,j.logo?164:56,110+i*48));
+  const lineY=Math.max(158,brand.length>1?184:158);ctx.fillStyle=j.color;ctx.fillRect(56,lineY,968,10);
+  let size=62,lines=[];for(;size>=40;size-=2){ctx.font=`800 ${size}px StudioJakarta,Arial`;lines=wrap(ctx,j.title,968);if(lines.length<=3)break;}
+  if(size<40)throw new Error('The app headline does not fit at a readable size.');
+  ctx.fillStyle='#15233a';ctx.font=`800 ${size}px StudioJakarta,Arial`;let y=lineY+size+46;for(const line of lines){ctx.fillText(line,56,y);y+=size*1.15;}
+  const top=y+32,bottom=H-55,boxH=bottom-top;if(boxH<350)throw new Error('The app screenshot will not fit on the card.');
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(56,top,968,boxH,24);ctx.fill();
+  const pad=20,fit=Math.min((968-2*pad)/photo.width,(boxH-2*pad)/photo.height),pw=photo.width*fit,ph=photo.height*fit;
+  ctx.drawImage(photo,56+(968-pw)/2,top+(boxH-ph)/2,pw,ph);ctx.restore();
+}
+try {
+  await document.fonts.load('800 32px StudioHead-barlow');
+  await Promise.all([400, 500, 600, 700, 800].map((weight) => document.fonts.load(`${weight} 32px StudioJakarta`)));
+  j.logo = await load(j.logo); const pics = await Promise.all(j.photos.map(load));
+  const profile = profileByKey(j.profile); const c = { w: { kicker: j.kicker, title: j.title, line: '', price: '', details: j.specs.map(x => `${x.label}: ${x.value}`).join('\n'), cta: j.cta }, pics,
+    looks: { warm:false, vignette:false, gradient:false, shadow:false }, b: { name:j.brand, color:j.color, logo:j.logo, link:j.contact, font:'barlow', prominent:j.layout === 'product' && j.profile === 'industrial' } };
+  let blob, width, height;
+  if (j.type === 'Video') { width = 720; height = 1280; if (!await canMakeVideo(width, height)) throw new Error('This browser cannot encode the required MP4 video.');
+    blob = await makeVideo((ctx,t) => { if (j.layout === 'product') videoFrame(profile,c,ctx,t,width); else notice(ctx,width,height); }, width,height,10,() => {}, j.music ? { url:j.music, volume:typeof j.musicVolume === 'number' && Number.isFinite(j.musicVolume) ? Math.max(0, Math.min(1, j.musicVolume)) : 0.5 } : null);
+  } else if (j.motion === 'gif') { width = j.width; height = j.height;
+    blob = await makeGif((ctx,t) => { ctx.save(); ctx.globalAlpha = .7 + .3 * Math.min(1, t); if (j.layout === 'product') profile.card(ctx,c,width,height); else notice(ctx,width,height); ctx.restore(); }, width,height,4,() => {});
+    const header = new Uint8Array(await blob.slice(0,10).arrayBuffer()); width = header[6] | (header[7]<<8); height = header[8] | (header[9]<<8);
+  } else { width = j.width; height = j.height; const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d');
+    if (j.layout === 'product') profile.card(ctx,c,width,height); else if (j.layout === 'app') appCard(ctx,width,height,pics[0]); else notice(ctx,width,height);
+    blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png')); }
+  if (!blob) throw new Error('Studio did not produce a file.');
+  const encoded = await new Promise((yes,no) => { const r = new FileReader(); r.onload = () => yes(r.result); r.onerror = () => no(new Error('Could not read the rendered file')); r.readAsDataURL(blob); });
+  window.__result = { ok:true, data:encoded, width,height };
+} catch(e) { window.__result = { ok:false, error:String(e?.message || e) }; }
+</script></body></html>

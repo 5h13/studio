@@ -1,12 +1,12 @@
 /* 5H13studio service worker — app shell offline, everything else stale-while-revalidate */
-const VERSION = '1.8.1';
+const VERSION = '1.12.0';
 const SHELL = `5h13-shell-${VERSION}`;
 const RUNTIME = '5h13-runtime';
 const SHELL_FILES = [
   "./",
   "./index.html",
-  "./app.css",
-  "./app.js",
+  `./app.css?v=${VERSION}`,
+  `./app.js?v=${VERSION}`,
   "./fonts/bricolage.woff2",
   "./fonts/inter.woff2",
   "./fonts/playfair-italic.woff2",
@@ -20,9 +20,11 @@ const SHELL_FILES = [
   "./icons/icon-maskable-512.png",
   "./manifest.webmanifest"
 ];
+// Make and the first sample photo: kept when they can be loaded; the old addresses do not have them, and the app must still install there
+const MAKE_FILES = ['make.css', 'desktop.css', 'make.js', 'engine.js'].map(f => `./${f}?v=${VERSION}`).concat('./samples/perfume.jpg');
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES).then(() => Promise.allSettled(MAKE_FILES.map(f => c.add(f))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -46,12 +48,14 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Own files: cache first. The AI remover's files (ai/, ~15 MB) are kept after their first use, not at install.
+  // Own files: cache first. The AI remover's files (ai/, ~15 MB), Make's fonts and music, the sample photos and the room pictures are kept after their
+  // first use, not at install.
+  // The page asks for its code by version (?v=): another version kept on the device is used only when offline.
   if (url.origin === location.origin) {
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-      if (res && res.ok && url.pathname.includes('/ai/')) { const copy = res.clone(); caches.open(RUNTIME).then(c => c.put(req, copy)); }
+    e.respondWith(caches.match(req, { ignoreSearch: !url.searchParams.has('v') }).then(hit => hit || fetch(req).then(res => {
+      if (res && res.status === 200 && /\/(ai|fonts|music|samples|rooms)\//.test(url.pathname)) { const copy = res.clone(); caches.open(RUNTIME).then(c => c.put(req, copy)); }
       return res;
-    })));
+    }).catch(err => caches.match(req, { ignoreSearch: true }).then(old => { if (old) return old; throw err; }))));
     return;
   }
 
